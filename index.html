@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>โค ตะ ระ คุ้ม | Kod-Kumm</title>
+  <meta name="description" content="คำนวณต้นทุนต่อหน่วย เปรียบเทียบความคุ้มค่า พร้อมสร้างภาพสำหรับโพสต์ Facebook" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Kanit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --indigo: #1a1340;
+      --indigo-mid: #2a1f60;
+      --coral: #FF4757;
+      --coral-light: #FF6B7A;
+      --gold: #FFD700;
+      --gold-muted: #FFC107;
+      --mint: #2ED573;
+      --sky: #70A1FF;
+      --white: #FFFFFF;
+      --off-white: #F8F7FF;
+      --gray-100: #F0EFF8;
+      --gray-200: #E0DEEF;
+      --gray-500: #8E8BAA;
+      --gray-700: #4A4768;
+      --card-bg: rgba(255,255,255,0.97);
+      --shadow: 0 4px 24px rgba(26,19,64,0.13);
+      --shadow-lg: 0 12px 40px rgba(26,19,64,0.18);
+      --radius: 18px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: var(--indigo);
+      color: var(--indigo);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── HEADER ─────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--indigo-mid) 100%);
+      padding: 20px 16px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 70% 20%, rgba(255,71,87,0.18) 0%, transparent 60%),
+                  radial-gradient(circle at 20% 80%, rgba(112,161,255,0.12) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .logo-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,215,0,0.12);
+      border: 1px solid rgba(255,215,0,0.3);
+      border-radius: 100px;
+      padding: 5px 14px;
+      margin-bottom: 12px;
+    }
+    .logo-badge span { font-size: 11px; color: var(--gold); font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; }
+    .logo-badge .dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+    .header-title {
+      font-family: 'Kanit', sans-serif;
+      font-size: clamp(28px, 7vw, 44px);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+    .header-title em {
+      font-style: normal;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(255,215,0,0.5);
+    }
+    .header-subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.6;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    /* ─── MAIN LAYOUT ─────────────────────────────── */
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 0 12px 80px;
+    }
+
+    .section-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-top: 16px;
+      overflow: hidden;
+    }
+    .section-header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .icon-blue { background: #EEF2FF; }
+    .icon-coral { background: #FFF0F1; }
+    .icon-gold { background: #FFFBE6; }
+    .icon-green { background: #EDFFF5; }
+    .section-title { font-family:'Kanit',sans-serif; font-size: 16px; font-weight: 700; color: var(--indigo); }
+    .section-body { padding: 16px 20px 20px; }
+
+    /* ─── FORM ELEMENTS ───────────────────────────── */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 5px;
+    }
+    .field label .optional { font-weight: 400; color: var(--gray-500); font-size: 11px; }
+    input[type="text"], input[type="number"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-family: 'Sarabun', sans-serif;
+      font-size: 15px;
+      color: var(--indigo);
+      background: var(--off-white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--coral);
+      box-shadow: 0 0 0 3px rgba(255,71,87,0.1);
+      background: var(--white);
+    }
+    select { cursor: pointer; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 2fr 1fr 1.2fr; gap: 8px; }
+
+    /* ─── OPTION PANELS ───────────────────────────── */
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .option-panel {
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .option-panel.active-a { border-color: var(--coral); background: #FFF8F8; }
+    .option-panel.active-b { border-color: var(--sky); background: #F5F8FF; }
+    .option-label {
+      font-family: 'Kanit', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .label-a { color: var(--coral); }
+    .label-b { color: var(--sky); }
+
+    /* ─── IMAGE UPLOAD ────────────────────────────── */
+    .img-upload {
+      border: 2px dashed var(--gray-200);
+      border-radius: 10px;
+      height: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: border-color 0.2s, background 0.2s;
+      overflow: hidden;
+      position: relative;
+    }
+    .img-upload:hover { border-color: var(--coral); background: #FFF5F5; }
+    .img-upload input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .img-upload img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    .img-upload-placeholder { font-size: 22px; margin-bottom: 3px; }
+    .img-upload-text { font-size: 11px; color: var(--gray-500); text-align: center; }
+
+    .option-fields .field { margin-bottom: 8px; }
+    .option-fields .field label { font-size: 12px; margin-bottom: 3px; }
+    .option-fields input, .option-fields select {
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+    .mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    /* ─── CALCULATE BUTTON ────────────────────────── */
+    .btn-calculate {
+      width: 100%;
+      background: linear-gradient(135deg, var(--coral) 0%, #FF2D3F 100%);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius);
+      padding: 17px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 16px;
+      box-shadow: 0 6px 24px rgba(255,71,87,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-calculate:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(255,71,87,0.4); }
+    .btn-calculate:active { transform: translateY(0); }
+
+    /* ─── RESULT SECTION ──────────────────────────── */
+    #result-section { display: none; }
+
+    .winner-badge {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-muted) 100%);
+      color: var(--indigo);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .winner-badge::before {
+      content: '✨';
+      position: absolute; top: -5px; left: 10px;
+      font-size: 40px; opacity: 0.2;
+    }
+    .winner-badge::after {
+      content: '💰';
+      position: absolute; bottom: -5px; right: 10px;
+      font-size: 40px; opacity: 0.2;
+    }
+    .winner-label { font-size: 12px; font-weight: 600; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; }
+    .winner-name { font-family:'Kanit',sans-serif; font-size: 26px; font-weight: 900; line-height: 1.2; }
+    .winner-savings { font-size: 14px; margin-top: 4px; }
+
+    .result-compare {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .result-box {
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .result-box.winner { background: linear-gradient(135deg, #FFF0F0 0%, #FFE8E9 100%); border: 2px solid var(--coral); }
+    .result-box.loser { background: var(--gray-100); border: 2px solid var(--gray-200); }
+    .result-box-label { font-size: 11px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+    .result-box-name { font-family:'Kanit',sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .result-box-price { font-family:'Kanit',sans-serif; font-size: 22px; font-weight: 900; color: var(--coral); }
+    .result-box-unit { font-size: 11px; color: var(--gray-500); }
+    .result-box.loser .result-box-price { color: var(--gray-700); }
+    .vs-circle {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--indigo);
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-family:'Kanit',sans-serif;
+      font-size: 12px; font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box .stat-val { font-family:'Kanit',sans-serif; font-size: 20px; font-weight: 800; color: var(--indigo); }
+    .stat-box .stat-lbl { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+    .stat-box.highlight { background: linear-gradient(135deg, var(--mint), #00D65A); }
+    .stat-box.highlight .stat-val, .stat-box.highlight .stat-lbl { color: white; }
+
+    /* ─── PROGRESS BAR ────────────────────────────── */
+    .savings-bar-wrap { margin: 12px 0; }
+    .savings-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray-500); margin-bottom: 5px; }
+    .savings-bar-track {
+      background: var(--gray-200);
+      border-radius: 100px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .savings-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--coral), var(--gold));
+      border-radius: 100px;
+      transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ─── HOOKS ───────────────────────────────────── */
+    .hooks-grid {
+      display: grid;
+      gap: 8px;
+    }
+    .hook-item {
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      border: 1.5px solid transparent;
+    }
+    .hook-item:hover { background: #F0EFF8; border-color: var(--sky); }
+    .hook-item:active { transform: scale(0.98); }
+    .hook-num { font-size: 11px; font-weight: 700; color: var(--gray-500); min-width: 20px; }
+    .hook-text { font-size: 14px; color: var(--indigo); flex: 1; line-height: 1.45; }
+    .copy-btn {
+      font-size: 16px;
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+    }
+    .hook-item:hover .copy-btn { opacity: 1; }
+
+    /* ─── CAPTIONS ────────────────────────────────── */
+    .caption-tabs {
+      display: flex; gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .caption-tab {
+      padding: 7px 14px;
+      border-radius: 100px;
+      border: 1.5px solid var(--gray-200);
+      background: var(--white);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .caption-tab.active {
+      background: var(--indigo);
+      color: white;
+      border-color: var(--indigo);
+    }
+    .caption-box {
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--indigo);
+      white-space: pre-wrap;
+      position: relative;
+    }
+    .caption-copy {
+      position: absolute; top: 10px; right: 10px;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--indigo);
+      transition: background 0.15s;
+    }
+    .caption-copy:hover { background: var(--gray-100); }
+
+    /* ─── TEMPLATE SELECTOR ───────────────────────── */
+    .template-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .template-thumb {
+      flex-shrink: 0;
+      width: 100px;
+      cursor: pointer;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2.5px solid var(--gray-200);
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .template-thumb.selected { border-color: var(--coral); transform: scale(1.04); }
+    .template-thumb-inner {
+      height: 120px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .template-thumb-label {
+      background: var(--gray-100);
+      padding: 5px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--gray-700);
+    }
+    .t1 .template-thumb-inner { background: linear-gradient(135deg, #1a1340, #2a1f60); }
+    .t2 .template-thumb-inner { background: linear-gradient(135deg, #FF4757, #FF2D3F); }
+    .t3 .template-thumb-inner { background: linear-gradient(135deg, #FFD700, #FFC107); }
+    .t4 .template-thumb-inner { background: #0a0a0a; image-rendering: pixelated; }
+    .t5 .template-thumb-inner { background: linear-gradient(135deg, #667eea, #764ba2); }
+
+    /* ─── CANVAS AREA ─────────────────────────────── */
+    #canvas-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    canvas { display: block; width: 100%; height: auto; }
+
+    .export-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--indigo-mid) 100%);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius);
+      padding: 15px;
+      font-family: 'Kanit', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 20px rgba(26,19,64,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .export-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(26,19,64,0.4); }
+
+    /* ─── TOAST ───────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--indigo);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 999;
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ─── FLOATING TIPS ───────────────────────────── */
+    .tip-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,215,0,0.1);
+      border: 1px solid rgba(255,215,0,0.25);
+      color: var(--gold);
+      border-radius: 100px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 4px 4px 0 0;
+    }
+
+    /* ─── SECTION DIVIDER ─────────────────────────── */
+    .divider {
+      text-align: center;
+      color: var(--gray-500);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 8px 0;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gray-200);
+    }
+
+    /* ─── ANIMATE IN ──────────────────────────────── */
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: slide-up 0.4s ease both; }
+
+    /* ─── FOOTER ──────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: rgba(255,255,255,0.3);
+      font-size: 12px;
+    }
+
+    /* ─── SCROLLBAR ───────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
+
+    /* ─── WINNER PULSE ────────────────────────────── */
+    @keyframes pulse-glow {
+      0%,100% { box-shadow: 0 0 0 0 rgba(255,215,0,0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(255,215,0,0); }
+    }
+    .winner-badge { animation: pulse-glow 2s infinite; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">
+    <div class="dot"></div>
+    <span>Kod-Kumm · โค ตะ ระ คุ้ม</span>
+  </div>
+  <h1 class="header-title">ซื้อแบบไหน<br><em>คุ้มกว่ากัน?</em></h1>
+  <p class="header-subtitle">คำนวณต้นทุนต่อหน่วย พร้อมสร้างภาพเปรียบเทียบสำหรับโพสต์ Facebook</p>
+  <div style="margin-top: 12px;">
+    <span class="tip-chip">🛒 Shopee</span>
+    <span class="tip-chip">🎵 TikTok</span>
+    <span class="tip-chip">📱 Facebook</span>
+    <span class="tip-chip">✨ Affiliate</span>
+  </div>
+</header>
+
+<main>
+  <!-- PRODUCT INFO -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-blue">📦</div>
+      <div class="section-title">ข้อมูลสินค้า</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>ชื่อสินค้า</label>
+        <input type="text" id="product-name" placeholder="เช่น ผงซักฟอก Ariel, นมอัลมอนด์..." />
+      </div>
+      <div class="row-2">
+        <div class="field" style="margin-bottom:0">
+          <label>หมวดหมู่สินค้า</label>
+          <select id="category">
+            <option value="">เลือกหมวดหมู่</option>
+            <option>🧴 ของใช้ในบ้าน</option>
+            <option>🥤 อาหาร & เครื่องดื่ม</option>
+            <option>💄 ความงาม & สุขภาพ</option>
+            <option>👕 เสื้อผ้า & แฟชั่น</option>
+            <option>📱 อิเล็กทรอนิกส์</option>
+            <option>🐾 สัตว์เลี้ยง</option>
+            <option>🌿 อาหารเสริม</option>
+            <option>🏠 เฟอร์นิเจอร์</option>
+            <option>🎮 เกม & ของเล่น</option>
+            <option>📚 หนังสือ & การศึกษา</option>
+            <option>⚙️ อื่นๆ</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>ลิงก์ Affiliate <span class="optional">(ไม่บังคับ)</span></label>
+          <input type="url" id="affiliate-link" placeholder="https://..." />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTIONS A & B -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-coral">⚖️</div>
+      <div class="section-title">เปรียบเทียบ 2 ตัวเลือก</div>
+    </div>
+    <div class="section-body">
+      <div class="options-grid">
+        <!-- OPTION A -->
+        <div class="option-panel" id="panel-a">
+          <div class="option-label label-a">A</div>
+          <div class="img-upload" id="upload-a">
+            <input type="file" accept="image/*" onchange="handleImageUpload('a', event)" />
+            <div id="preview-a-wrap">
+              <div class="img-upload-placeholder">🖼️</div>
+              <div class="img-upload-text">อัปโหลดรูป</div>
+            </div>
+          </div>
+          <div class="option-fields">
+            <div class="field">
+              <label>ชื่อแพ็ก</label>
+              <input type="text" id="a-name" placeholder="เช่น แบบเล็ก, แพ็ก 1 กก." />
+            </div>
+            <div class="mini-row">
+              <div class="field" style="margin-bottom:0">
+                <label>จำนวน</label>
+                <input type="number" id="a-qty" placeholder="100" min="0" step="any" />
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label>หน่วย</label>
+                <select id="a-unit">
+                  <option value="กรัม">กรัม</option>
+                  <option value="กิโลกรัม">กิโลกรัม</option>
+                  <option value="มล.">มล.</option>
+                  <option value="ลิตร">ลิตร</option>
+                  <option value="ชิ้น">ชิ้น</option>
+                  <option value="แผ่น">แผ่น</option>
+                  <option value="เม็ด">เม็ด</option>
+                  <option value="ซอง">ซอง</option>
+                  <option value="กล่อง">กล่อง</option>
+                  <option value="แพ็ก">แพ็ก</option>
+                  <option value="ขวด">ขวด</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0; margin-top:8px;">
+              <label>ราคา (บาท)</label>
+              <input type="number" id="a-price" placeholder="0.00" min="0" step="any" />
+            </div>
+          </div>
+        </div>
+
+        <!-- OPTION B -->
+        <div class="option-panel" id="panel-b">
+          <div class="option-label label-b">B</div>
+          <div class="img-upload" id="upload-b">
+            <input type="file" accept="image/*" onchange="handleImageUpload('b', event)" />
+            <div id="preview-b-wrap">
+              <div class="img-upload-placeholder">🖼️</div>
+              <div class="img-upload-text">อัปโหลดรูป</div>
+            </div>
+          </div>
+          <div class="option-fields">
+            <div class="field">
+              <label>ชื่อแพ็ก</label>
+              <input type="text" id="b-name" placeholder="เช่น แบบใหญ่, แพ็ก 5 กก." />
+            </div>
+            <div class="mini-row">
+              <div class="field" style="margin-bottom:0">
+                <label>จำนวน</label>
+                <input type="number" id="b-qty" placeholder="500" min="0" step="any" />
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label>หน่วย</label>
+                <select id="b-unit">
+                  <option value="กรัม">กรัม</option>
+                  <option value="กิโลกรัม">กิโลกรัม</option>
+                  <option value="มล.">มล.</option>
+                  <option value="ลิตร">ลิตร</option>
+                  <option value="ชิ้น">ชิ้น</option>
+                  <option value="แผ่น">แผ่น</option>
+                  <option value="เม็ด">เม็ด</option>
+                  <option value="ซอง">ซอง</option>
+                  <option value="กล่อง">กล่อง</option>
+                  <option value="แพ็ก">แพ็ก</option>
+                  <option value="ขวด">ขวด</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0; margin-top:8px;">
+              <label>ราคา (บาท)</label>
+              <input type="number" id="b-price" placeholder="0.00" min="0" step="any" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-calculate" onclick="calculate()">
+        🔥 คำนวณเลย!
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section">
+    <!-- Winner -->
+    <div class="section-card animate-in">
+      <div class="section-header">
+        <div class="section-icon icon-gold">🏆</div>
+        <div class="section-title">ผลการเปรียบเทียบ</div>
+      </div>
+      <div class="section-body">
+        <div class="winner-badge">
+          <div class="winner-label">ตัวเลือกที่แนะนำ</div>
+          <div class="winner-name" id="winner-text">แบบ A คุ้มกว่า!</div>
+          <div class="winner-savings" id="winner-savings">ประหยัดได้ 0 บาท</div>
+        </div>
+
+        <div class="result-compare">
+          <div class="result-box" id="box-a">
+            <div class="result-box-label">ตัวเลือก A</div>
+            <div class="result-box-name" id="res-a-name">—</div>
+            <div class="result-box-price" id="res-a-price">0</div>
+            <div class="result-box-unit" id="res-a-unit">บาท/หน่วย</div>
+          </div>
+          <div class="vs-circle">VS</div>
+          <div class="result-box" id="box-b">
+            <div class="result-box-label">ตัวเลือก B</div>
+            <div class="result-box-name" id="res-b-name">—</div>
+            <div class="result-box-price" id="res-b-price">0</div>
+            <div class="result-box-unit" id="res-b-unit">บาท/หน่วย</div>
+          </div>
+        </div>
+
+        <div class="savings-bar-wrap">
+          <div class="savings-bar-label">
+            <span>ความต่าง</span>
+            <span id="pct-text">0%</span>
+          </div>
+          <div class="savings-bar-track">
+            <div class="savings-bar-fill" id="savings-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-diff">0 บาท</div>
+            <div class="stat-lbl">ราคาต่อหน่วยต่างกัน</div>
+          </div>
+          <div class="stat-box highlight">
+            <div class="stat-val" id="stat-pct">0%</div>
+            <div class="stat-lbl">คุ้มกว่า</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-save-unit">0 บาท</div>
+            <div class="stat-lbl">ประหยัดต่อ 100 หน่วย</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-save-1k">0 บาท</div>
+            <div class="stat-lbl">ประหยัดต่อ 1,000 หน่วย</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOOKS -->
+    <div class="section-card animate-in">
+      <div class="section-header">
+        <div class="section-icon icon-coral">🪝</div>
+        <div class="section-title">Hook 20 แบบ — คลิกเพื่อคัดลอก</div>
+      </div>
+      <div class="section-body">
+        <div class="hooks-grid" id="hooks-list"></div>
+      </div>
+    </div>
+
+    <!-- CAPTIONS -->
+    <div class="section-card animate-in">
+      <div class="section-header">
+        <div class="section-icon icon-green">✍️</div>
+        <div class="section-title">Caption Facebook</div>
+      </div>
+      <div class="section-body">
+        <div class="caption-tabs">
+          <button class="caption-tab active" onclick="switchCaption(0, this)">💰 เน้นความคุ้ม</button>
+          <button class="caption-tab" onclick="switchCaption(1, this)">💵 ประหยัดเงิน</button>
+          <button class="caption-tab" onclick="switchCaption(2, this)">🔥 โปรแรง</button>
+        </div>
+        <div class="caption-box" id="caption-box">
+          <button class="caption-copy" onclick="copyCaption()">📋 คัดลอก</button>
+          <span id="caption-text"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMAGE GENERATOR -->
+    <div class="section-card animate-in">
+      <div class="section-header">
+        <div class="section-icon icon-blue">🎨</div>
+        <div class="section-title">สร้างภาพสำหรับโพสต์</div>
+      </div>
+      <div class="section-body">
+        <div class="divider">เลือก Template</div>
+        <div class="template-scroll">
+          <div class="template-thumb t1 selected" onclick="selectTemplate(0, this)">
+            <div class="template-thumb-inner">🌙</div>
+            <div class="template-thumb-label">สายมินิมอล</div>
+          </div>
+          <div class="template-thumb t2" onclick="selectTemplate(1, this)">
+            <div class="template-thumb-inner">🔥</div>
+            <div class="template-thumb-label">โปรแรง</div>
+          </div>
+          <div class="template-thumb t3" onclick="selectTemplate(2, this)">
+            <div class="template-thumb-inner">⭐</div>
+            <div class="template-thumb-label">เปรียบเทียบ</div>
+          </div>
+          <div class="template-thumb t4" onclick="selectTemplate(3, this)">
+            <div class="template-thumb-inner">👾</div>
+            <div class="template-thumb-label">8-bit</div>
+          </div>
+          <div class="template-thumb t5" onclick="selectTemplate(4, this)">
+            <div class="template-thumb-inner">💜</div>
+            <div class="template-thumb-label">Affiliate</div>
+          </div>
+        </div>
+        <div id="canvas-wrap">
+          <canvas id="result-canvas" width="1080" height="1350"></canvas>
+        </div>
+        <button class="export-btn" onclick="exportJPG()">
+          ⬇️ บันทึกภาพ JPG
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Kod-Kumm © 2025 · โค ตะ ระ คุ้ม · เปรียบเทียบก่อน ซื้อทีหลัง</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────
+let state = {
+  productName: '',
+  category: '',
+  affiliateLink: '',
+  a: { name:'', qty:0, unit:'กรัม', price:0, imgData: null },
+  b: { name:'', qty:0, unit:'กรัม', price:0, imgData: null },
+  result: null,
+  selectedTemplate: 0,
+  captions: [],
+  hooks: [],
+  activeCaption: 0,
+};
+
+let imgDataA = null, imgDataB = null;
+
+// ─── IMAGE UPLOAD ──────────────────────────────────────
+function handleImageUpload(side, event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const data = e.target.result;
+    if (side === 'a') imgDataA = data;
+    else imgDataB = data;
+    // preview
+    const wrap = document.getElementById(`preview-${side}-wrap`);
+    wrap.innerHTML = `<img src="${data}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;" />`;
+    if (state.result) renderCanvas();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── CALCULATE ─────────────────────────────────────────
+function calculate() {
+  const productName = document.getElementById('product-name').value.trim() || 'สินค้า';
+  const category = document.getElementById('category').value;
+  const affiliateLink = document.getElementById('affiliate-link').value.trim();
+
+  const aName = document.getElementById('a-name').value.trim() || 'ตัวเลือก A';
+  const aQty = parseFloat(document.getElementById('a-qty').value) || 0;
+  const aUnit = document.getElementById('a-unit').value;
+  const aPrice = parseFloat(document.getElementById('a-price').value) || 0;
+
+  const bName = document.getElementById('b-name').value.trim() || 'ตัวเลือก B';
+  const bQty = parseFloat(document.getElementById('b-qty').value) || 0;
+  const bUnit = document.getElementById('b-unit').value;
+  const bPrice = parseFloat(document.getElementById('b-price').value) || 0;
+
+  if (aQty <= 0 || aPrice <= 0 || bQty <= 0 || bPrice <= 0) {
+    showToast('⚠️ กรุณากรอกจำนวนและราคาให้ครบ');
+    return;
+  }
+
+  const aPpu = aPrice / aQty;
+  const bPpu = bPrice / bQty;
+
+  let winnerSide, loserSide, winnerPpu, loserPpu;
+  if (aPpu <= bPpu) { winnerSide = 'A'; loserSide = 'B'; winnerPpu = aPpu; loserPpu = bPpu; }
+  else { winnerSide = 'B'; loserSide = 'A'; winnerPpu = bPpu; loserPpu = aPpu; }
+
+  const pctDiff = ((loserPpu - winnerPpu) / loserPpu) * 100;
+  const absUnitDiff = loserPpu - winnerPpu;
+  const save100 = absUnitDiff * 100;
+  const save1k = absUnitDiff * 1000;
+  // savings if buying same quantity as loser's pack
+  const savingsAmt = Math.abs((loserPpu - winnerPpu) * Math.max(aQty, bQty));
+
+  state.result = {
+    productName, category, affiliateLink,
+    a: { name: aName, qty: aQty, unit: aUnit, price: aPrice, ppu: aPpu },
+    b: { name: bName, qty: bQty, unit: bUnit, price: bPrice, ppu: bPpu },
+    winnerSide, loserSide, pctDiff, absUnitDiff, save100, save1k, savingsAmt,
+    unit: aUnit,
+  };
+
+  updateResultUI();
+  generateHooks();
+  generateCaptions();
+  renderCanvas();
+
+  const rs = document.getElementById('result-section');
+  rs.style.display = 'block';
+  rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast('✅ คำนวณเรียบร้อยแล้ว!');
+}
+
+// ─── UPDATE RESULT UI ──────────────────────────────────
+function updateResultUI() {
+  const r = state.result;
+  const winSide = r.winnerSide;
+  const winName = winSide === 'A' ? r.a.name : r.b.name;
+  const loserName = winSide === 'A' ? r.b.name : r.a.name;
+
+  document.getElementById('winner-text').textContent = `แบบ ${winSide} (${winName}) คุ้มกว่า! 🎉`;
+  document.getElementById('winner-savings').textContent = `คุ้มกว่า ${r.pctDiff.toFixed(1)}% — ประหยัดได้ ~${fmt(r.savingsAmt)} บาท`;
+
+  // boxes
+  const boxA = document.getElementById('box-a');
+  const boxB = document.getElementById('box-b');
+  boxA.className = `result-box ${r.winnerSide === 'A' ? 'winner' : 'loser'}`;
+  boxB.className = `result-box ${r.winnerSide === 'B' ? 'winner' : 'loser'}`;
+
+  document.getElementById('res-a-name').textContent = r.a.name;
+  document.getElementById('res-b-name').textContent = r.b.name;
+  document.getElementById('res-a-price').textContent = fmt4(r.a.ppu);
+  document.getElementById('res-b-price').textContent = fmt4(r.b.ppu);
+  document.getElementById('res-a-unit').textContent = `บาท/${r.a.unit}`;
+  document.getElementById('res-b-unit').textContent = `บาท/${r.b.unit}`;
+
+  // bar
+  const pct = Math.min(r.pctDiff, 100);
+  document.getElementById('savings-bar').style.width = pct + '%';
+  document.getElementById('pct-text').textContent = r.pctDiff.toFixed(1) + '%';
+
+  document.getElementById('stat-diff').textContent = fmt4(r.absUnitDiff) + ' บาท';
+  document.getElementById('stat-pct').textContent = r.pctDiff.toFixed(1) + '%';
+  document.getElementById('stat-save-unit').textContent = fmt(r.save100) + ' บาท';
+  document.getElementById('stat-save-1k').textContent = fmt(r.save1k) + ' บาท';
+}
+
+function fmt(n) { return n.toLocaleString('th', {maximumFractionDigits: 2}); }
+function fmt4(n) { return n < 10 ? n.toFixed(4) : n < 100 ? n.toFixed(2) : n.toFixed(2); }
+
+// ─── HOOKS ─────────────────────────────────────────────
+function generateHooks() {
+  const r = state.result;
+  const pct = r.pctDiff.toFixed(0);
+  const save = fmt(r.savingsAmt);
+  const winner = r.winnerSide === 'A' ? r.a.name : r.b.name;
+  const loser = r.winnerSide === 'A' ? r.b.name : r.a.name;
+  const product = r.productName;
+
+  const templates = [
+    `คนส่วนใหญ่จ่ายแพงกว่า ${pct}% โดยไม่รู้ตัว 😱`,
+    `ซื้อผิดแพ็ก เสียเงินฟรี ${save} บาท!`,
+    `ต่างกันแค่แพ็ก แต่จ่ายแพงกว่าหลายร้อย`,
+    `ก่อนกดซื้อ ${product} ลองดูอันนี้ก่อน 👇`,
+    `${pct}% ที่คนไม่รู้เรื่อง ${product}`,
+    `เปิดมา แล้วคุณยังซื้อ${loser}อยู่เหรอ?`,
+    `ฉันเพิ่งรู้ว่า ${winner} คุ้มกว่า ${pct}%`,
+    `สรุปเลย ${product}: แพ็กไหนคุ้มสุด?`,
+    `ถ้าคุณซื้อ${product}บ่อย อ่านอันนี้ก่อน`,
+    `ประหยัดได้ ${save} บาท แค่เปลี่ยนแพ็ก`,
+    `ทดสอบแล้ว! ${winner} ชนะขาด 🏆`,
+    `อย่าซื้อ${product}ก่อนดูอันนี้`,
+    `ราคาต่อหน่วย บอกหมดเลย 📊`,
+    `แพ็กใหญ่ vs แพ็กเล็ก ใครชนะ?`,
+    `${product} แพ็กไหนคุ้มที่สุด? เฉลยแล้ว!`,
+    `ไม่มีใครบอกเรื่องนี้มาก่อน เรื่อง ${product}`,
+    `เซฟเงินง่ายๆ แค่เลือกแพ็กให้ถูก`,
+    `เปรียบเทียบจริง ไม่มีโกง คุ้มแน่นอน`,
+    `Content นี้ทำให้ประหยัดได้ ${save} บาท`,
+    `ก่อนช้อปปิ้งครั้งหน้า Pin อันนี้ไว้ก่อน 📌`,
+  ];
+
+  const list = document.getElementById('hooks-list');
+  list.innerHTML = '';
+  templates.forEach((h, i) => {
+    const div = document.createElement('div');
+    div.className = 'hook-item';
+    div.innerHTML = `
+      <span class="hook-num">${String(i+1).padStart(2,'0')}</span>
+      <span class="hook-text">${h}</span>
+      <span class="copy-btn" title="คัดลอก">📋</span>
+    `;
+    div.onclick = () => copyText(h);
+    list.appendChild(div);
+  });
+  state.hooks = templates;
+}
+
+// ─── CAPTIONS ──────────────────────────────────────────
+function generateCaptions() {
+  const r = state.result;
+  const pct = r.pctDiff.toFixed(1);
+  const save = fmt(r.savingsAmt);
+  const winner = r.winnerSide === 'A' ? r.a.name : r.b.name;
+  const loser = r.winnerSide === 'A' ? r.b.name : r.a.name;
+  const winPpu = r.winnerSide === 'A' ? fmt4(r.a.ppu) : fmt4(r.b.ppu);
+  const loserPpu = r.winnerSide === 'A' ? fmt4(r.b.ppu) : fmt4(r.a.ppu);
+  const product = r.productName;
+  const unit = r.unit;
+  const link = r.affiliateLink ? `\n\n🔗 ลิงก์ซื้อ: ${r.affiliateLink}` : '';
+
+  state.captions = [
+    // เน้นความคุ้ม
+    `📊 ${product} แบบไหนคุ้มกว่ากัน?\n\nเราลองคำนวณราคาต่อหน่วยให้ดูแล้ว!\n\n✅ ${winner}: ${winPpu} บาท/${unit}\n❌ ${loser}: ${loserPpu} บาท/${unit}\n\n🏆 ผลลัพธ์: ${winner} คุ้มกว่า ${pct}%\nประหยัดได้ ~${save} บาท\n\n💡 ดูเพิ่มเติม เปรียบเทียบสินค้าฟรีที่ Kod-Kumm!\n\n#คุ้มค่า #ประหยัดเงิน #${product.replace(/\s+/g,'')} #Affiliate #ShopSmart${link}`,
+
+    // เน้นประหยัดเงิน
+    `💰 หยุดเสียเงินโดยเปล่าประโยชน์!\n\nซื้อ${product}แบบผิด = เสียเงินฟรี ${save} บาท\n\nมาดูกันว่าแพ็กไหนคุ้มจริงๆ:\n\n🔴 ${loser} → ${loserPpu} บาท/${unit}\n🟢 ${winner} → ${winPpu} บาท/${unit}\n\n📉 ต่างกัน ${pct}% ต่อหน่วย\n\nแค่เปลี่ยนแพ็ก ก็ประหยัดได้ ${save} บาทแล้ว!\nทำไมต้องจ่ายแพงกว่าล่ะ?\n\n#ประหยัดเงิน #ซื้อของคุ้ม #${product.replace(/\s+/g,'')} #TipSave${link}`,
+
+    // เน้นโปรแรง
+    `🔥 โปร ALERT! ${product}\n\n⚡ ห้ามพลาด! เปรียบเทียบแล้ว!\n\n🥊 A vs B: ผลออกมาแล้ว!\n\n💥 ${winner} ชนะขาด!\n✨ ราคาต่อ${unit}: ${winPpu} บาท เท่านั้น!\n🎯 ถูกกว่าตัวอื่น ${pct}%\n💸 ประหยัดได้สูงสุด ${save} บาท!\n\n⏰ ช้อปเลยก่อนหมด!\n\n🛒 เปรียบเทียบสินค้าทุกอย่างที่ Kod-Kumm\n\n#โปรเด็ด #${product.replace(/\s+/g,'')} #ของดีราคาถูก #SaleAlert #Shopee #TikTokShop${link}`,
+  ];
+
+  switchCaption(0);
+}
+
+function switchCaption(idx, btn) {
+  state.activeCaption = idx;
+  document.getElementById('caption-text').textContent = state.captions[idx];
+  document.querySelectorAll('.caption-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+}
+
+function copyCaption() {
+  copyText(state.captions[state.activeCaption]);
+}
+
+// ─── CANVAS / IMAGE GENERATION ─────────────────────────
+const TEMPLATES = [
+  { name: 'minimal', bg1: '#1a1340', bg2: '#2a1f60', accent: '#FFD700', text: '#FFFFFF', secondary: 'rgba(255,255,255,0.6)' },
+  { name: 'hot', bg1: '#FF4757', bg2: '#C0392B', accent: '#FFD700', text: '#FFFFFF', secondary: 'rgba(255,255,255,0.8)' },
+  { name: 'gold', bg1: '#F8B400', bg2: '#E5A000', accent: '#1a1340', text: '#1a1340', secondary: '#4A4768' },
+  { name: '8bit', bg1: '#0a0a0a', bg2: '#111111', accent: '#00FF41', text: '#00FF41', secondary: '#AAFFAA', pixel: true },
+  { name: 'affiliate', bg1: '#667eea', bg2: '#764ba2', accent: '#FFD700', text: '#FFFFFF', secondary: 'rgba(255,255,255,0.75)' },
+];
+
+function selectTemplate(idx, el) {
+  state.selectedTemplate = idx;
+  document.querySelectorAll('.template-thumb').forEach((t,i) => t.classList.toggle('selected', i===idx));
+  if (state.result) renderCanvas();
+}
+
+function renderCanvas() {
+  const canvas = document.getElementById('result-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = 1080, H = 1350;
+  canvas.width = W; canvas.height = H;
+
+  const r = state.result;
+  const tpl = TEMPLATES[state.selectedTemplate];
+
+  // bg
+  if (tpl.pixel) {
+    ctx.fillStyle = tpl.bg1;
+    ctx.fillRect(0, 0, W, H);
+    // pixel grid
+    ctx.strokeStyle = 'rgba(0,255,65,0.05)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 20) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 20) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, tpl.bg1);
+    grad.addColorStop(1, tpl.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // decorative circles
+    ctx.save();
+    ctx.globalAlpha = 0.06;
+    ctx.fillStyle = tpl.accent;
+    ctx.beginPath(); ctx.arc(W*0.85, H*0.12, 300, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(W*0.1, H*0.88, 220, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  // LOGO/BRAND
+  ctx.fillStyle = tpl.secondary;
+  ctx.font = tpl.pixel ? '28px monospace' : '28px Sarabun';
+  ctx.textAlign = 'center';
+  ctx.fillText('โค ตะ ระ คุ้ม  ·  Kod-Kumm', W/2, 70);
+
+  // MAIN TITLE
+  ctx.fillStyle = tpl.text;
+  ctx.font = tpl.pixel ? 'bold 68px monospace' : 'bold 68px Kanit';
+  ctx.textAlign = 'center';
+  wrapText(ctx, 'ซื้อแบบไหนคุ้มกว่ากัน?', W/2, 150, W-80, 78);
+
+  // PRODUCT NAME
+  ctx.fillStyle = tpl.accent;
+  ctx.font = tpl.pixel ? 'bold 44px monospace' : 'bold 44px Kanit';
+  ctx.textAlign = 'center';
+  wrapText(ctx, r.productName, W/2, 255, W-100, 52);
+
+  // ── COMPARISON CARDS ──
+  const cardY = 320;
+  const cardW = 460;
+  const cardH = 420;
+  const margin = 30;
+  const aX = margin;
+  const bX = W - cardW - margin;
+
+  drawCard(ctx, aX, cardY, cardW, cardH, r, 'A', imgDataA, tpl);
+  drawCard(ctx, bX, cardY, cardW, cardH, r, 'B', imgDataB, tpl);
+
+  // VS separator
+  const vsX = W / 2;
+  const vsY = cardY + cardH / 2;
+  ctx.fillStyle = tpl.accent;
+  ctx.beginPath();
+  ctx.arc(vsX, vsY, 44, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = tpl.pixel ? '#000' : tpl.bg1;
+  ctx.font = tpl.pixel ? 'bold 34px monospace' : 'bold 34px Kanit';
+  ctx.textAlign = 'center';
+  ctx.fillText('VS', vsX, vsY + 12);
+
+  // ── WINNER PANEL ──
+  const winY = cardY + cardH + 40;
+  const winnerName = r.winnerSide === 'A' ? r.a.name : r.b.name;
+  const winnerPpu = r.winnerSide === 'A' ? r.a.ppu : r.b.ppu;
+  const unit = r.unit;
+
+  // banner
+  const wr = 60;
+  roundRect(ctx, margin, winY, W - margin*2, 200, wr);
+  const wBg = ctx.createLinearGradient(0, winY, W, winY+200);
+  if (r.winnerSide === 'A') {
+    wBg.addColorStop(0, '#FF4757'); wBg.addColorStop(1, '#FF2D3F');
+  } else {
+    wBg.addColorStop(0, '#70A1FF'); wBg.addColorStop(1, '#1E90FF');
+  }
+  ctx.fillStyle = wBg;
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  ctx.font = '160px Arial';
+  ctx.textAlign = 'left';
+  ctx.fillText('🏆', margin + 10, winY + 170);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = tpl.pixel ? 'bold 28px monospace' : 'bold 28px Sarabun';
+  ctx.textAlign = 'center';
+  ctx.fillText('✅ แนะนำให้เลือก', W/2, winY + 60);
+  ctx.font = tpl.pixel ? 'bold 56px monospace' : 'bold 56px Kanit';
+  ctx.fillText(`แบบ ${r.winnerSide}: ${winnerName}`, W/2, winY + 130);
+  ctx.font = tpl.pixel ? '30px monospace' : '30px Sarabun';
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillText(`ราคา ${fmt4(winnerPpu)} บาท/${unit}`, W/2, winY + 178);
+
+  // ── STATS ROW ──
+  const statsY = winY + 240;
+  drawStatBox(ctx, margin, statsY, (W-margin*2-20)/2, 140, `${r.pctDiff.toFixed(1)}%`, 'คุ้มกว่า', tpl.accent, tpl.pixel ? '#000' : '#1a1340');
+  drawStatBox(ctx, margin + (W-margin*2-20)/2 + 20, statsY, (W-margin*2-20)/2, 140, `${fmt(r.savingsAmt)} บาท`, 'ประหยัดได้', '#2ED573', '#064E3B');
+
+  // ── FOOTER ──
+  const footerY = statsY + 180;
+  ctx.fillStyle = tpl.secondary;
+  ctx.font = tpl.pixel ? '26px monospace' : '26px Sarabun';
+  ctx.textAlign = 'center';
+  ctx.fillText('🔗 เปรียบเทียบสินค้าฟรีที่ Kod-Kumm.app', W/2, footerY);
+  ctx.fillText('#คุ้มค่า #ประหยัดเงิน #ShopSmart #Affiliate', W/2, footerY + 42);
+
+  if (r.affiliateLink) {
+    ctx.fillStyle = tpl.accent;
+    ctx.font = tpl.pixel ? 'bold 26px monospace' : 'bold 26px Sarabun';
+    ctx.fillText('🛒 ' + r.affiliateLink.substring(0, 50) + (r.affiliateLink.length > 50 ? '...' : ''), W/2, footerY + 84);
+  }
+}
+
+function drawCard(ctx, x, y, w, h, r, side, imgData, tpl) {
+  const data = side === 'A' ? r.a : r.b;
+  const isWinner = r.winnerSide === side;
+  const sideColor = side === 'A' ? '#FF4757' : '#70A1FF';
+
+  // card bg
+  ctx.save();
+  roundRect(ctx, x, y, w, h, 40);
+  ctx.fillStyle = isWinner ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.07)';
+  ctx.fill();
+  if (isWinner) {
+    ctx.strokeStyle = sideColor;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // WINNER crown
+  if (isWinner) {
+    ctx.font = '56px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('👑', x + w/2, y + 58);
+  }
+
+  // Option label
+  ctx.font = tpl.pixel ? 'bold 64px monospace' : 'bold 64px Kanit';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = sideColor;
+  ctx.fillText(side, x + w/2, y + (isWinner ? 115 : 75));
+
+  // Image if available
+  const imgAreaY = y + (isWinner ? 130 : 90);
+  const imgAreaH = 140;
+  if (imgData) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.save();
+      roundRect(ctx, x+20, imgAreaY, w-40, imgAreaH, 16);
+      ctx.clip();
+      ctx.drawImage(img, x+20, imgAreaY, w-40, imgAreaH);
+      ctx.restore();
+      // re-render text over (simplified, just name/price)
+    };
+    img.src = imgData;
+  } else {
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    roundRect(ctx, x+20, imgAreaY, w-40, imgAreaH, 16);
+    ctx.fill();
+    ctx.font = '50px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('🖼️', x+w/2, imgAreaY+imgAreaH/2+18);
+  }
+
+  const textBaseY = imgAreaY + imgAreaH + 36;
+
+  // pack name
+  ctx.fillStyle = tpl.text;
+  ctx.font = tpl.pixel ? 'bold 30px monospace' : 'bold 30px Sarabun';
+  ctx.textAlign = 'center';
+  wrapText(ctx, data.name, x+w/2, textBaseY, w-30, 36);
+
+  // qty x unit
+  ctx.fillStyle = tpl.secondary;
+  ctx.font = tpl.pixel ? '26px monospace' : '26px Sarabun';
+  ctx.fillText(`${data.qty} ${data.unit}`, x+w/2, textBaseY+46);
+
+  // price
+  ctx.fillStyle = tpl.text;
+  ctx.font = tpl.pixel ? 'bold 32px monospace' : 'bold 32px Sarabun';
+  ctx.fillText(`฿${data.price.toLocaleString()}`, x+w/2, textBaseY+90);
+
+  // per unit price (big)
+  ctx.fillStyle = sideColor;
+  ctx.font = tpl.pixel ? 'bold 46px monospace' : 'bold 46px Kanit';
+  ctx.fillText(`${fmt4(data.ppu)}`, x+w/2, textBaseY+152);
+  ctx.fillStyle = tpl.secondary;
+  ctx.font = tpl.pixel ? '22px monospace' : '22px Sarabun';
+  ctx.fillText(`บาท/${data.unit}`, x+w/2, textBaseY+188);
+}
+
+function drawStatBox(ctx, x, y, w, h, val, lbl, valColor, bgColor) {
+  roundRect(ctx, x, y, w, h, 30);
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = valColor;
+  ctx.font = 'bold 50px Kanit';
+  ctx.textAlign = 'center';
+  ctx.fillText(val, x+w/2, y+h/2+8);
+  ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  ctx.font = '28px Sarabun';
+  ctx.fillText(lbl, x+w/2, y+h/2+46);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineH) {
+  if (!text) return;
+  const words = text.split('');
+  let line = '';
+  let currentY = y;
+  // For Thai text, just split by char chunks
+  const chars = Array.from(text);
+  let currentLine = '';
+  for (let i = 0; i < chars.length; i++) {
+    const test = currentLine + chars[i];
+    if (ctx.measureText(test).width > maxWidth && currentLine) {
+      ctx.fillText(currentLine, x, currentY);
+      currentLine = chars[i];
+      currentY += lineH;
+    } else {
+      currentLine = test;
+    }
+  }
+  if (currentLine) ctx.fillText(currentLine, x, currentY);
+}
+
+// ─── EXPORT ─────────────────────────────────────────────
+function exportJPG() {
+  if (!state.result) { showToast('⚠️ กรุณาคำนวณก่อน'); return; }
+  renderCanvas();
+  setTimeout(() => {
+    const canvas = document.getElementById('result-canvas');
+    const link = document.createElement('a');
+    link.download = `kod-kumm-${state.result.productName || 'compare'}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', 0.92);
+    link.click();
+    showToast('✅ บันทึกภาพเรียบร้อย!');
+  }, 200);
+}
+
+// ─── COPY TEXT ──────────────────────────────────────────
+function copyText(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('📋 คัดลอกแล้ว!'));
+  } else {
+    const t = document.createElement('textarea');
+    t.value = text; document.body.appendChild(t);
+    t.select(); document.execCommand('copy');
+    document.body.removeChild(t);
+    showToast('📋 คัดลอกแล้ว!');
+  }
+}
+
+// ─── TOAST ──────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ─── LIVE PANEL COLOR ───────────────────────────────────
+document.getElementById('a-price').addEventListener('input', highlightPanels);
+document.getElementById('b-price').addEventListener('input', highlightPanels);
+document.getElementById('a-qty').addEventListener('input', highlightPanels);
+document.getElementById('b-qty').addEventListener('input', highlightPanels);
+
+function highlightPanels() {
+  const aQty = parseFloat(document.getElementById('a-qty').value)||0;
+  const aPrice = parseFloat(document.getElementById('a-price').value)||0;
+  const bQty = parseFloat(document.getElementById('b-qty').value)||0;
+  const bPrice = parseFloat(document.getElementById('b-price').value)||0;
+  if (!aQty||!aPrice||!bQty||!bPrice) return;
+  const aPpu = aPrice/aQty, bPpu = bPrice/bQty;
+  document.getElementById('panel-a').className = `option-panel ${aPpu<=bPpu ? 'active-a' : ''}`;
+  document.getElementById('panel-b').className = `option-panel ${bPpu<aPpu ? 'active-b' : ''}`;
+}
+</script>
+</body>
+</html>
